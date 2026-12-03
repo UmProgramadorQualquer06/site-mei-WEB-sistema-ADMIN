@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Painel | CS Importss</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#004b6b">
+  <link rel="icon" type="image/svg+xml" href="imagens/logo.svg">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+
+  <!-- (!!!) USO APENAS DO ADMIN: NAO ENVIE admin.html, admin.css E admin.js PARA O SERVIDOR -->
+  <header class="header">
+    <h1>Painel CS Importss</h1>
+    <span> Painel de ADMIN do CSImportss, Não hostear o site com esse arquivo</span>
+  </header>
+
+  <!-- ABAS -->
+  <div class="abas" role="tablist">
+    <button role="tab" id="aba-produto" aria-selected="true" aria-controls="painel-produto">Adicionar produto</button>
+    <button role="tab" id="aba-banner" aria-selected="false" aria-controls="painel-banner">Adicionar banner</button>
+  </div>
+
+  <main>
+
+    <!-- PRODUTO  -->
+    <section class="painel" id="painel-produto" role="tabpanel" aria-labelledby="aba-produto">
+      <div class="grade">
+        <div>
+          <div class="caixa">
+            <h2>1. Sincronizar com o catálogo atual</h2>
+            <p class="passo">Selecione o seu <b>catalogo.html</b> <br> O painel descobre o próximo ID e carrega as categorias que já existem</p>
+            <input type="file" id="arq-catalogo" accept=".html,.htm" style="margin-top:.5rem">
+            <div class="msg" id="msg-catalogo"></div>
+
+            <label for="num-produto">Número do novo produto <small>(define o ID e o nome da imagem)</small></label>
+            <input type="number" id="num-produto" min="1" value="7">
+          </div>
+
+          <div class="caixa">
+            <h2>2. Dados do produto</h2>
+
+            <label for="nome">Nome <small>(título do card)</small></label>
+            <input type="text" id="nome" placeholder="Ex.: Cadeira ERGO LITE">
+
+            <div class="linha">
+              <div>
+                <label for="modelo">Modelo</label>
+                <input type="text" id="modelo" placeholder="Ex.: BCOL-02BKBK">
+              </div>
+              <div>
+                <label for="categoria">Categoria</label>
+                <select id="categoria"></select>
+              </div>
+            </div>
+
+            <div id="box-nova-cat" hidden>
+              <label for="nova-cat">Nome da nova categoria</label>
+              <input type="text" id="nova-cat" placeholder="Ex.: Casa e Utilidades">
+            </div>
+
+            <label for="cor">Cor</label>
+            <input type="text" id="cor" value="Modelo Único">
+
+            <!-- (!!!) Para criar mais atalhos de cor - copie e troque os dados-->
+            <div class="atalhos" id="atalhos-cor">
+              <button type="button" data-valor="Modelo Único">Modelo Único</button>
+              <button type="button" data-valor="⚫ Preto e ⚪ Branco">⚫ Preto e ⚪ Branco</button>
+              <button type="button" data-valor="⚫ Preto">⚫ Preto</button>
+              <button type="button" data-valor="⚪ Branco">⚪ Branco</button>
+            </div>
+
+            <label for="descricao">Descrição <small>(separe as características com " - ", como no catálogo)</small></label>
+            <textarea id="descricao" placeholder="Ex.: Encosto em Mesh - Base em Polipropileno - Suporta até 125kg"></textarea>
+          </div>
+
+          <div class="caixa">
+            <h2>3. Imagem do produto</h2>
+            <div class="requisitos">Tamanho final: <b>600 x 600 px</b> (quadrada, PNG) <br> O catálogo exibe em 150 x 150 <br> Use foto com fundo branco ou transparente</div>
+
+            <label for="arq-imagem">Escolher foto</label>
+            <input type="file" id="arq-imagem" accept="image/*">
+
+            <label for="modo-imagem">Como ajustar para quadrado</label>
+            <select id="modo-imagem">
+              <option value="contain">Mostrar inteira (sem cortar, fundo branco)</option>
+              <option value="cover">Preencher o quadrado (pode cortar as bordas)</option>
+            </select>
+            <div class="msg" id="msg-imagem"></div>
+          </div>
+
+          <div class="caixa">
+            <h2>4. Mensagem do WhatsApp</h2>
+            <p class="passo">Texto que abre no WhatsApp quando o cliente clica em <b>Pedir no WhatsApp</b>. Use <code>{nome}</code> e <code>{modelo}</code> para inserir os dados do produto.</p>
+            <label for="wpp">Mensagem</label>
+            <textarea id="wpp">Olá! Tenho interesse no produto: {nome} ({modelo}).</textarea>
+            <div class="atalhos"><button type="button" id="wpp-padrao">Voltar ao texto padrão</button></div>
+          </div>
+
+        </div>
+
+        <!-- SOMENTE A PREVIA ABAIXO -->
+        <div>
+
+          <div class="caixa">
+            <h2>Prévia no catálogo</h2>
+            <div class="previa-produto">
+              <div class="img" id="previa-img">sem imagem</div>
+              <div class="info">
+                <h1 id="previa-nome">Nome do produto</h1>
+                <h2 id="previa-modelo">Modelo: -</h2>
+                <h3 id="previa-cor">Cor: Modelo Único</h3>
+                <span class="previa-wpp">Pedir no WhatsApp</span>
+                <p id="previa-descricao">Descrição do produto</p>
+              </div>
+            </div>
+            <div class="msg" id="previa-wpp-texto"></div>
+            <div class="acoes">
+              <button class="btn" id="baixar-produto" disabled>Baixar imagem (produto<span id="n-img-produto">7</span>.png)</button>
+            </div>
+          </div>
+
+          <div class="caixa">
+            <h2>Código para colar</h2>
+
+            <div class="rotulo"><span>catalogo.html, dentro de &lt;section class="produtos"&gt;</span><button class="btn-mini" data-copiar="cod-produto">Copiar</button></div>
+            <pre id="cod-produto"></pre>
+
+            <div class="rotulo"><span>index.html, dentro de &lt;section class="destaques"&gt; (opcional)</span><button class="btn-mini" data-copiar="cod-destaque">Copiar</button></div>
+            <pre id="cod-destaque"></pre>
+
+            <!-- (!!!) Troca única no script.js para a mensagem personalizada funcionar -->
+            <div class="rotulo"><span>script.js, 1 troca única (mensagem personalizada)</span><button class="btn-mini" data-copiar="cod-script">Copiar</button></div>
+            <p class="passo">Procure a linha com <code>a.href = linkWpp('Olá! Tenho interesse...</code> e troque por:</p>
+            <pre id="cod-script">a.href = linkWpp(p.getAttribute('data-msg') || ('Olá! Tenho interesse no produto: ' + nome + ' (' + modelo + ').'));</pre>
+
+            <p class="passo"><b><br>Passo a passo:</b> <br> Baixe a imagem, coloque na pasta <code>imagens</code>, cole o bloco no catálogo e-ou index e suba o site no ar </p>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- BANNER -->
+    <section class="painel" id="painel-banner" role="tabpanel" aria-labelledby="aba-banner" hidden>
+      <div class="grade">
+        <div>
+
+          <div class="caixa">
+            <h2>1. Sincronizar com a página inicial </h2>
+            <p class="passo">Selecione o seu <b>index.html</b> para o painel descobrir o próximo ID de propaganda.</p>
+            <input type="file" id="arq-index" accept=".html,.htm" style="margin-top:.5rem">
+            <div class="msg" id="msg-index"></div>
+
+            <label for="num-banner">Número do novo banner <small>(nome do arquivo: Propaganda<span id="n-banner-txt">3</span>.png)</small></label>
+            <input type="number" id="num-banner" min="1" value="3">
+          </div>
+
+          <div class="caixa">
+            <h2>2. Imagem do banner</h2>
+            <div class="requisitos">
+              Tamanho ideal: <b>1600 x 400 px</b><br>
+              O painel redimensiona para esse tamanho automaticamente <br>Para não distorcer nem cortar, envie a arte já em 4:1 (Ex. 2064 x 512)
+            </div>
+
+            <label for="arq-banner">Escolher imagem</label>
+            <input type="file" id="arq-banner" accept="image/*">
+
+            <label for="modo-banner">Se a proporção for diferente de 4:1</label>
+            <select id="modo-banner">
+              <option value="cover">Preencher o banner (corta as bordas)</option>
+              <option value="contain">Mostrar inteira (barras com fundo azul)</option>
+            </select>
+            <div class="msg" id="msg-banner"></div>
+          </div>
+
+        </div>
+
+        <!-- PREVIA DO BANNER -->
+        <div>
+
+          <div class="caixa">
+            <h2>Prévia do banner (1600 x 400)</h2>
+            <div class="previa-banner" id="previa-banner">sem imagem</div>
+            <div class="acoes">
+              <button class="btn" id="baixar-banner" disabled>Baixar imagem (Propaganda<span id="n-img-banner">3</span>.png)</button>
+            </div>
+          </div>
+
+          <div class="caixa">
+            <h2>Código para colar</h2>
+            <div class="rotulo"><span>index.html, dentro de &lt;section class="banner"&gt;</span><button class="btn-mini" data-copiar="cod-banner">Copiar</button></div>
+            <pre id="cod-banner"></pre>
+            <p class="passo"><br><b>Passo a passo:</b> <br>Baixe a imagem, coloque na pasta <code>imagens</code>, cole a linha no <code>index.html</code> e suba os arquivos ao ar</p>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+  </main>
+  <canvas id="canvas"></canvas>
+  <script src="admin.js"></script>
+</body>
+</html>
